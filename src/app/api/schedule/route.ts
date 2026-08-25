@@ -1,21 +1,19 @@
-import { db } from '@/lib/db'
+import { supabase } from '@/lib/supabase'
 import { NextResponse } from 'next/server'
 
 export async function GET() {
   try {
-    const schedule = await db.scheduleEntry.findMany({
-      include: {
-        subject: {
-          select: { id: true, name: true, code: true },
-        },
-      },
-      orderBy: [
-        { day: 'asc' },
-        { startTime: 'asc' },
-      ],
-    })
+    const { data, error } = await supabase
+      .from('ScheduleEntry')
+      .select('*, subject:Subject(id, name, code)')
+      .order('day', { ascending: true })
+      .order('startTime', { ascending: true })
 
-    return NextResponse.json(schedule)
+    if (error) {
+      return NextResponse.json({ error: 'Failed to fetch schedule' }, { status: 500 })
+    }
+
+    return NextResponse.json(data)
   } catch (error) {
     return NextResponse.json({ error: 'Failed to fetch schedule' }, { status: 500 })
   }

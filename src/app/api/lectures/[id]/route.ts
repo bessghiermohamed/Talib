@@ -1,4 +1,4 @@
-import { db } from '@/lib/db'
+import { supabase } from '@/lib/supabase'
 import { NextResponse } from 'next/server'
 
 export async function GET(
@@ -8,23 +8,24 @@ export async function GET(
   try {
     const { id } = await params
 
-    const lecture = await db.lecture.findUnique({
-      where: { id },
-      include: {
-        subject: {
-          select: { id: true, name: true, code: true },
-        },
-        files: {
-          orderBy: { createdAt: 'asc' },
-        },
-      },
-    })
+    const { data, error } = await supabase
+      .from('Lecture')
+      .select('*, subject:Subject(id, name, code), File(*)')
+      .eq('id', id)
+      .single()
 
-    if (!lecture) {
+    if (error || !data) {
       return NextResponse.json({ error: 'Lecture not found' }, { status: 404 })
     }
 
-    return NextResponse.json(lecture)
+    // Sort files by createdAt
+    if (data.File) {
+      data.File.sort((a: { createdAt: string }, b: { createdAt: string }) =>
+        a.createdAt.localeCompare(b.createdAt)
+      )
+    }
+
+    return NextResponse.json(data)
   } catch (error) {
     return NextResponse.json({ error: 'Failed to fetch lecture' }, { status: 500 })
   }

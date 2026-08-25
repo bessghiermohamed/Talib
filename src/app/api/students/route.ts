@@ -1,18 +1,18 @@
-import { db } from '@/lib/db'
+import { supabase } from '@/lib/supabase'
 import { NextResponse } from 'next/server'
 
 export async function GET() {
   try {
-    const students = await db.student.findMany({
-      include: {
-        group: {
-          select: { id: true, name: true },
-        },
-      },
-      orderBy: { name: 'asc' },
-    })
+    const { data, error } = await supabase
+      .from('Student')
+      .select('*, group:Group(id, name)')
+      .order('name', { ascending: true })
 
-    return NextResponse.json(students)
+    if (error) {
+      return NextResponse.json({ error: 'Failed to fetch students' }, { status: 500 })
+    }
+
+    return NextResponse.json(data)
   } catch (error) {
     return NextResponse.json({ error: 'Failed to fetch students' }, { status: 500 })
   }
