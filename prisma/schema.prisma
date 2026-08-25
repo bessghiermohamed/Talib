@@ -1,0 +1,130 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ==================== الطلاب ====================
+model Student {
+  id          String   @id @default(cuid())
+  name        String
+  email       String   @unique
+  department  String   // تخصص
+  year        Int      // سنة دراسية
+  profile     String   @default("عام") // ملمح
+  semester    Int      @default(1) // فصل
+  groupId     String?
+  group       Group?   @relation(fields: [groupId], references: [id])
+  grades      Grade[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Group {
+  id        String    @id @default(cuid())
+  name      String
+  students  Student[]
+  createdAt DateTime  @default(now())
+}
+
+// ==================== المواد الدراسية ====================
+model Subject {
+  id           String          @id @default(cuid())
+  name         String          // اسم المقياس
+  code         String?         // رمز المقياس
+  department   String          // التخصص
+  year         Int             // السنة
+  semester     Int             // الفصل
+  teacherName  String?
+  coefficient  Int             @default(3)
+  description  String?
+  lectures     Lecture[]
+  assignments  Assignment[]
+  exams        Exam[]
+  grades       Grade[]
+  scheduleEntries ScheduleEntry[]
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+}
+
+// ==================== المحاضرات ====================
+model Lecture {
+  id          String   @id @default(cuid())
+  title       String
+  weekNumber  Int
+  content     String?  // محتوى المحاضرة
+  subjectId   String
+  subject     Subject  @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  files       File[]
+  createdAt   DateTime @default(now())
+}
+
+model File {
+  id          String   @id @default(cuid())
+  name        String
+  type        String   @default("pdf") // pdf, docx, ppt, image
+  url         String
+  size        Int?
+  lectureId   String
+  lecture     Lecture  @relation(fields: [lectureId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+}
+
+// ==================== الواجبات ====================
+model Assignment {
+  id          String    @id @default(cuid())
+  title       String
+  description String?
+  dueDate     DateTime?
+  subjectId   String
+  subject     Subject   @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  createdAt   DateTime  @default(now())
+}
+
+// ==================== الامتحانات ====================
+model Exam {
+  id          String   @id @default(cuid())
+  title       String
+  date        DateTime
+  room        String?
+  subjectId   String
+  subject     Subject  @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+}
+
+// ==================== العلامات ====================
+model Grade {
+  id          String   @id @default(cuid())
+  value       Float
+  type        String   @default("مستمر") // مستمر، امتحان، تطبيقي
+  max         Float    @default(20)
+  subjectId   String
+  studentId   String
+  subject     Subject  @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  student     Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+}
+
+// ==================== الإعلانات ====================
+model Announcement {
+  id        String   @id @default(cuid())
+  title     String
+  content   String
+  pinned    Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+// ==================== الجدول ====================
+model ScheduleEntry {
+  id        String  @id @default(cuid())
+  day       String  // السبت، الأحد، الاثنين...
+  startTime String  // 08:00
+  endTime   String  // 10:00
+  room      String?
+  type      String  @default("محاضرة") // محاضرة، تطبيقي، أعمال موجهة
+  subjectId String
+  subject   Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+}
