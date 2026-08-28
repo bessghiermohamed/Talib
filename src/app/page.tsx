@@ -3,6 +3,8 @@ import { useTalibStore } from '@/lib/talib-store'
 import { PaintEffect } from '@/components/talib/PaintEffect'
 import { Header } from '@/components/talib/Header'
 import { BottomNav } from '@/components/talib/BottomNav'
+import { LoginView } from '@/components/talib/views/LoginView'
+import { RegisterView } from '@/components/talib/views/RegisterView'
 import { HomeView } from '@/components/talib/views/HomeView'
 import { CoursesView } from '@/components/talib/views/CoursesView'
 import { CourseDetailView } from '@/components/talib/views/CourseDetailView'
@@ -16,11 +18,27 @@ import { AnnouncementsView } from '@/components/talib/views/AnnouncementsView'
 import { ProfileView } from '@/components/talib/views/ProfileView'
 import { AdminDashboard } from '@/components/talib/admin/AdminDashboard'
 import { AdminSubjects, AdminAnnouncements, AdminLectures, AdminSchedule, AdminExams, AdminAssignments } from '@/components/talib/admin/AdminSections'
+import { SupervisorScopesView } from '@/components/talib/views/SupervisorScopesView'
+import { SupervisorContentView } from '@/components/talib/views/SupervisorContentView'
+import { SupervisorPeopleView } from '@/components/talib/views/SupervisorPeopleView'
+import { SupervisorReportsView } from '@/components/talib/views/SupervisorReportsView'
 
 export default function TalibPage() {
-  const { currentView, isDarkMode, isAdmin } = useTalibStore()
+  const { currentView, isDarkMode, isAdmin, currentUser } = useTalibStore()
+
+  const isPreAuth = !currentUser
 
   const renderView = () => {
+    // Pre-auth views
+    if (isPreAuth) {
+      switch (currentView) {
+        case 'register': return <RegisterView />
+        case 'login':
+        default: return <LoginView />
+      }
+    }
+
+    // Admin views
     if (isAdmin) {
       switch (currentView) {
         case 'admin-subjects': return <AdminSubjects />
@@ -32,6 +50,8 @@ export default function TalibPage() {
         default: return <AdminDashboard />
       }
     }
+
+    // Authenticated views
     switch (currentView) {
       case 'courses': return <CoursesView />
       case 'course-detail': return <CourseDetailView />
@@ -43,8 +63,25 @@ export default function TalibPage() {
       case 'group': return <GroupView />
       case 'announcements': return <AnnouncementsView />
       case 'profile': return <ProfileView />
+      case 'supervisor_scopes': return <SupervisorScopesView />
+      case 'supervisor_content': return <SupervisorContentView />
+      case 'supervisor_people': return <SupervisorPeopleView />
+      case 'supervisor_reports': return <SupervisorReportsView />
+      case 'home':
       default: return <HomeView />
     }
+  }
+
+  // Pre-auth: no header, no bottom nav
+  if (isPreAuth && (currentView === 'login' || currentView === 'register')) {
+    return (
+      <div className={isDarkMode ? 'dark' : ''}>
+        <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)] font-[var(--font-cairo)] transition-colors duration-300 pb-6">
+          <PaintEffect />
+          {renderView()}
+        </div>
+      </div>
+    )
   }
 
   return (
