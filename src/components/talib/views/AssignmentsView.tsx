@@ -9,7 +9,10 @@ export function AssignmentsView() {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    fetch('/api/assignments').then(r => r.json()).then(d => { setAssignments(d); setLoading(false) })
+    fetch('/api/assignments')
+      .then(r => r.json())
+      .then(d => { setAssignments(Array.isArray(d) ? d : []); setLoading(false) })
+      .catch(() => setLoading(false))
   }, [])
 
   if (loading) return <LoadingSkeleton />

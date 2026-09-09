@@ -1,6 +1,13 @@
 import { supabase } from '@/lib/supabase'
 import { NextResponse } from 'next/server'
 
+/**
+ * GET /api/lectures/[id]
+ *
+ * Fix: the files relation is now aliased to `files` (PostgREST returned the
+ * capitalized `File` key, which crashed LectureDetailView on
+ * `lecture.files.length`). The subject relation is aliased as well.
+ */
 export async function GET(
   _request: Request,
   { params }: { params: Promise<{ id: string }> }
@@ -10,7 +17,7 @@ export async function GET(
 
     const { data, error } = await supabase
       .from('Lecture')
-      .select('*, subject:Subject(id, name, code), File(*)')
+      .select('*, subject:Subject(id, name, code), files:File(*)')
       .eq('id', id)
       .single()
 
@@ -18,9 +25,9 @@ export async function GET(
       return NextResponse.json({ error: 'Lecture not found' }, { status: 404 })
     }
 
-    // Sort files by createdAt
-    if (data.File) {
-      data.File.sort((a: { createdAt: string }, b: { createdAt: string }) =>
+    // Sort files by createdAt (kept from the original logic, key renamed)
+    if (data.files) {
+      data.files.sort((a: { createdAt: string }, b: { createdAt: string }) =>
         a.createdAt.localeCompare(b.createdAt)
       )
     }

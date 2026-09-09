@@ -5,11 +5,18 @@ import { Shield, LogOut, GraduationCap, BookOpen, User, ShieldCheck } from 'luci
 export function ProfileView() {
   const { currentUser, isSupervisor, isAdmin, setAdmin, setView, logout } = useTalibStore()
 
-  const displayName = currentUser?.name || 'أحمد بن علي'
-  const displayEmail = currentUser?.email || 'ahmed@talib.dz'
+  // Fix: admin mode is restricted to owner accounts. Previously the toggle
+  // was rendered for EVERY logged-in student, giving any user full write
+  // access to the admin dashboard.
+  const canAdmin = Boolean(currentUser && (currentUser.isOwner === true || currentUser.role === 'owner'))
+
+  // Fix: neutral placeholders instead of the hard-coded demo student
+  // ('أحمد بن علي' / 'ahmed@talib.dz') that masked missing profile data.
+  const displayName = currentUser?.name || 'طالب'
+  const displayEmail = currentUser?.email || '—'
   const initials = displayName.charAt(0)
-  const yearLabel = currentUser?.year ? `السنة ${currentUser.year}` : 'السنة 2'
-  const deptLabel = currentUser?.department || 'ملمح لغة'
+  const yearLabel = currentUser?.year ? `السنة ${currentUser.year}` : '—'
+  const deptLabel = currentUser?.department || '—'
 
   return (
     <main className="max-w-[420px] mx-auto px-4 pt-5 pb-6 talib-slide-in">
@@ -60,13 +67,14 @@ export function ProfileView() {
       <div className="talib-card mb-4 talib-slide-up" style={{ animationDelay: '0.1s' }}>
         <h3 className="font-bold text-sm text-[var(--muted-foreground)] mb-3">معلوماتي الأكاديمية</h3>
         <div className="flex flex-col gap-3">
-          <InfoRow icon={<BookOpen className="w-4 h-4" />} label="التخصص" value={currentUser?.department || 'اللغة العربية وآدابها'} />
-          <InfoRow icon={<GraduationCap className="w-4 h-4" />} label="السنة" value={currentUser?.year ? `السنة ${currentUser.year}` : 'السنة الثانية - الفصل الأول'} />
-          <InfoRow icon={<User className="w-4 h-4" />} label="الفوج" value={currentUser?.groupName || 'فوج 01'} />
+          <InfoRow icon={<BookOpen className="w-4 h-4" />} label="التخصص" value={currentUser?.department || '—'} />
+          <InfoRow icon={<GraduationCap className="w-4 h-4" />} label="السنة" value={currentUser?.year ? `السنة ${currentUser.year}` : '—'} />
+          <InfoRow icon={<User className="w-4 h-4" />} label="الفوج" value={currentUser?.groupName || 'غير منضم لفوج'} />
         </div>
       </div>
 
-      {/* تبديل وضع المسؤول */}
+      {/* تبديل وضع المسؤول — للمالك فقط */}
+      {canAdmin && (
       <button
         onClick={() => setAdmin(!isAdmin)}
         className={`w-full talib-card flex items-center justify-between talib-slide-up ${isAdmin ? '!border-2 !border-[var(--talib-primary)]' : ''}`}
@@ -85,6 +93,7 @@ export function ProfileView() {
           <div className={`w-5 h-5 rounded-full bg-white shadow transition-transform duration-200 ${isAdmin ? '-translate-x-5' : 'translate-x-0'}`} />
         </div>
       </button>
+      )}
 
       {/* Logout */}
       <button

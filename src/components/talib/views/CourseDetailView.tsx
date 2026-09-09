@@ -20,7 +20,10 @@ export function CourseDetailView() {
 
   useEffect(() => {
     if (!selectedSubjectId) return
-    fetch(`/api/subjects/${selectedSubjectId}`).then(r => r.json()).then(d => { setSubject(d); setLoading(false) })
+    fetch(`/api/subjects/${selectedSubjectId}`)
+      .then(r => r.json())
+      .then(d => { setSubject(d && d.id ? d : null); setLoading(false) })
+      .catch(() => setLoading(false))
   }, [selectedSubjectId])
 
   if (loading || !subject) return <LoadingSkeleton />

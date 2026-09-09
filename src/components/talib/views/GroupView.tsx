@@ -9,7 +9,10 @@ export function GroupView() {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    fetch('/api/students').then(r => r.json()).then(d => { setStudents(d); setLoading(false) })
+    fetch('/api/students')
+      .then(r => r.json())
+      .then(d => { setStudents(Array.isArray(d) ? d : []); setLoading(false) })
+      .catch(() => setLoading(false))
   }, [])
 
   if (loading) return <LoadingSkeleton />

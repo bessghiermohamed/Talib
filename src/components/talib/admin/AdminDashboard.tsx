@@ -27,8 +27,15 @@ export function AdminDashboard() {
       fetch('/api/assignments').then(r => r.json()),
       fetch('/api/exams').then(r => r.json()),
     ]).then(([subjects, students, announcements, assignments, exams]) => {
-      const lectures = subjects.reduce((sum: number, s: { _count?: { lectures: number } }) => sum + (s._count?.lectures || 0), 0)
-      setStats({ subjects: subjects.length, lectures, assignments: assignments.length, exams: exams.length, announcements: announcements.length, students: students.length })
+      const subjectList = Array.isArray(subjects) ? subjects : []
+      // Fix: works with the normalized _count.lectures shape returned by
+      // /api/subjects (previously the Supabase migration left this reading
+      // a Prisma-only field, so the lecture count was always 0).
+      const lectures = subjectList.reduce((sum: number, s: { _count?: { lectures: number } }) => sum + (s._count?.lectures || 0), 0)
+      setStats({ subjects: subjectList.length, lectures, assignments: Array.isArray(assignments) ? assignments.length : 0, exams: Array.isArray(exams) ? exams.length : 0, announcements: Array.isArray(announcements) ? announcements.length : 0, students: Array.isArray(students) ? students.length : 0 })
+    }).catch(() => {
+      // Offline / DB unreachable — show zeros instead of an eternal spinner
+      setStats({ subjects: 0, lectures: 0, assignments: 0, exams: 0, announcements: 0, students: 0 })
     })
   }, [])
 

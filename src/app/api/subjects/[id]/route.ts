@@ -1,6 +1,15 @@
 import { supabase } from '@/lib/supabase'
 import { NextResponse } from 'next/server'
 
+/**
+ * GET /api/subjects/[id]
+ *
+ * Fix: relations are now selected with lowercase aliases
+ * (lectures / assignments / exams) matching what CourseDetailView expects.
+ * The previous version returned PostgREST's capitalized keys
+ * (Lecture / Assignment / Exam) which crashed the detail view
+ * on `subject.lectures.length`.
+ */
 export async function GET(
   _request: Request,
   { params }: { params: Promise<{ id: string }> }
@@ -10,7 +19,7 @@ export async function GET(
 
     const { data, error } = await supabase
       .from('Subject')
-      .select('*, Lecture(*, File(count)), Assignment(*), Exam(*)')
+      .select('*, lectures:Lecture(*, files:File(count)), assignments:Assignment(*), exams:Exam(*)')
       .eq('id', id)
       .single()
 
@@ -18,20 +27,22 @@ export async function GET(
       return NextResponse.json({ error: 'Subject not found' }, { status: 404 })
     }
 
-    // Sort nested relations client-side since Supabase doesn't support nested ordering
-    if (data.Lecture) {
-      data.Lecture.sort((a: { weekNumber: number }, b: { weekNumber: number }) =>
-        a.weekNumber - b.weekNumber
+    // Sort nested relations client-side since PostgREST doesn't support
+    // nested ordering (kept from the original logic, keys renamed).
+    if (data.lectures) {
+      data.lectures.sort(
+        (a: { weekNumber: number }, b: { weekNumber: number }) => a.weekNumber - b.weekNumber
       )
     }
-    if (data.Assignment) {
-      data.Assignment.sort((a: { dueDate: string }, b: { dueDate: string }) =>
-        a.dueDate.localeCompare(b.dueDate)
+    if (data.assignments) {
+      data.assignments.sort(
+        (a: { dueDate: string | null }, b: { dueDate: string | null }) =>
+          (a.dueDate ?? '').localeCompare(b.dueDate ?? '')
       )
     }
-    if (data.Exam) {
-      data.Exam.sort((a: { date: string }, b: { date: string }) =>
-        a.date.localeCompare(b.date)
+    if (data.exams) {
+      data.exams.sort(
+        (a: { date: string }, b: { date: string }) => a.date.localeCompare(b.date)
       )
     }
 

@@ -13,7 +13,10 @@ export function ScheduleView() {
   const [activeDay, setActiveDay] = useState(0)
 
   useEffect(() => {
-    fetch('/api/schedule').then(r => r.json()).then(d => { setSchedule(d); setLoading(false) })
+    fetch('/api/schedule')
+      .then(r => r.json())
+      .then(d => { setSchedule(Array.isArray(d) ? d : []); setLoading(false) })
+      .catch(() => setLoading(false))
   }, [])
 
   const dayEntries = schedule.filter(s => s.day === days[activeDay])

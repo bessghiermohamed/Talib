@@ -8,7 +8,7 @@ export function AdminSubjects() {
   const [showForm, setShowForm] = useState(false)
   const [form, setForm] = useState({ name: '', code: '', teacherName: '', coefficient: 3, department: 'اللغة العربية وآدابها', year: 2, semester: 1 })
 
-  const load = () => fetch('/api/subjects').then(r => r.json()).then(d => { setSubjects(d); setLoading(false) })
+  const load = () => fetch('/api/subjects').then(r => r.json()).then(d => { setSubjects(Array.isArray(d) ? d : []); setLoading(false) }).catch(() => setLoading(false))
   useEffect(() => { load() }, [])
 
   const handleCreate = async (e: React.FormEvent) => {
@@ -68,7 +68,7 @@ export function AdminAnnouncements() {
   const [showForm, setShowForm] = useState(false)
   const [form, setForm] = useState({ title: '', content: '', pinned: false })
 
-  const load = () => fetch('/api/announcements').then(r => r.json()).then(d => { setItems(d); setLoading(false) })
+  const load = () => fetch('/api/announcements').then(r => r.json()).then(d => { setItems(Array.isArray(d) ? d : []); setLoading(false) }).catch(() => setLoading(false))
   useEffect(() => { load() }, [])
 
   const handleCreate = async (e: React.FormEvent) => {
@@ -81,7 +81,8 @@ export function AdminAnnouncements() {
 
   return (
     <main className="max-w-[500px] mx-auto px-4 pt-5 pb-6 talib-slide-in">
-      <button onClick={() => setShowForm(!showForm)} className="w-full mb-4 py-2.5 rounded-xl bg-[var(--talif-primary)] text-white font-bold text-sm flex items-center justify-center gap-2 shadow-[var(--talib-shadow)]">
+      {/* Fix: --talif-primary was an undefined CSS variable (typo) — the button rendered with no background color */}
+      <button onClick={() => setShowForm(!showForm)} className="w-full mb-4 py-2.5 rounded-xl bg-[var(--talib-primary)] text-white font-bold text-sm flex items-center justify-center gap-2 shadow-[var(--talib-shadow)]">
         <Plus className="w-4 h-4" />إعلان جديد
       </button>
       {showForm && (

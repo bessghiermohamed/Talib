@@ -13,7 +13,10 @@ export function LectureDetailView() {
 
   useEffect(() => {
     if (!selectedLectureId) return
-    fetch(`/api/lectures/${selectedLectureId}`).then(r => r.json()).then(d => { setLecture(d); setLoading(false) })
+    fetch(`/api/lectures/${selectedLectureId}`)
+      .then(r => r.json())
+      .then(d => { setLecture(d && d.id ? d : null); setLoading(false) })
+      .catch(() => setLoading(false))
   }, [selectedLectureId])
 
   if (loading || !lecture) return <LoadingSkeleton />

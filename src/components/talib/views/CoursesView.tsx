@@ -13,7 +13,13 @@ export function CoursesView() {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    fetch('/api/subjects').then(r => r.json()).then(d => { setSubjects(d); setLoading(false) })
+    // Fix: handle network failures AND error-object responses — previously a
+    // failed request left the skeleton loading forever, and an error object
+    // (not an array) crashed the map() below.
+    fetch('/api/subjects')
+      .then(r => r.json())
+      .then(d => { setSubjects(Array.isArray(d) ? d : []); setLoading(false) })
+      .catch(() => setLoading(false))
   }, [])
 
   if (loading) return <LoadingSkeleton />

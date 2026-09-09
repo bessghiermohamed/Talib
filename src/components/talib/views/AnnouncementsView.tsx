@@ -9,7 +9,10 @@ export function AnnouncementsView() {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    fetch('/api/announcements').then(r => r.json()).then(d => { setAnnouncements(d); setLoading(false) })
+    fetch('/api/announcements')
+      .then(r => r.json())
+      .then(d => { setAnnouncements(Array.isArray(d) ? d : []); setLoading(false) })
+      .catch(() => setLoading(false))
   }, [])
 
   if (loading) return <LoadingSkeleton />

@@ -9,7 +9,10 @@ export function ExamsView() {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    fetch('/api/exams').then(r => r.json()).then(d => { setExams(d); setLoading(false) })
+    fetch('/api/exams')
+      .then(r => r.json())
+      .then(d => { setExams(Array.isArray(d) ? d : []); setLoading(false) })
+      .catch(() => setLoading(false))
   }, [])
 
   const now = Date.now()

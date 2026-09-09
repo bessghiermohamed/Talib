@@ -1,3 +1,8 @@
+/**
+ * LOCAL DEVELOPMENT SEED (Prisma + SQLite only).
+ * Production/demo seeding against Supabase is handled by POST /api/seed
+ * (non-destructive, Supabase-based) — this script is kept for offline dev.
+ */
 import { PrismaClient } from '@prisma/client'
 
 const prisma = new PrismaClient()
@@ -13,7 +18,6 @@ async function main() {
   await prisma.assignment.deleteMany()
   await prisma.file.deleteMany()
   await prisma.lecture.deleteMany()
-  await prisma.grade.deleteMany()
   await prisma.student.deleteMany()
   await prisma.subject.deleteMany()
   await prisma.group.deleteMany()

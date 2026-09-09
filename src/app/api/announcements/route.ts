@@ -1,3 +1,4 @@
+import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { supabase } from '@/lib/supabase'
 import { NextResponse } from 'next/server'
 
@@ -22,17 +23,27 @@ export async function GET() {
 export async function POST(request: Request) {
   try {
     const body = await request.json()
-    const { data, error } = await supabase
+
+    // ---- Validation (previously missing — empty titles could be inserted) ----
+    const title = typeof body?.title === 'string' ? body.title.trim() : ''
+    const content = typeof body?.content === 'string' ? body.content.trim() : ''
+    if (!title || !content) {
+      return NextResponse.json({ error: 'العنوان والمحتوى مطلوبان' }, { status: 400 })
+    }
+
+    const admin = getSupabaseAdmin()
+    const { data, error } = await admin
       .from('Announcement')
       .insert({
-        title: body.title,
-        content: body.content,
-        pinned: body.pinned || false,
+        title,
+        content,
+        pinned: Boolean(body?.pinned),
       })
       .select()
       .single()
 
     if (error) {
+      console.error('Announcement insert error:', error)
       return NextResponse.json({ error: 'Failed to create announcement' }, { status: 500 })
     }
 
