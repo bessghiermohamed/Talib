@@ -37,6 +37,19 @@ export function LoginView() {
     return Object.keys(newErrors).length === 0
   }
 
+  const handleGuestLogin = () => {
+    login(
+      {
+        id: 'guest-user',
+        name: 'زائر',
+        email: 'guest@talib.local',
+        role: 'student',
+        isOwner: false,
+      },
+      []
+    )
+  }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!validate()) return
@@ -150,6 +163,21 @@ export function LoginView() {
           ) : (
             'تسجيل الدخول'
           )}
+        </button>
+
+        <div className="flex items-center gap-3 my-5" aria-hidden="true">
+          <div className="h-px flex-1 bg-[var(--border)]" />
+          <span className="text-xs text-[var(--muted-foreground)]">أو</span>
+          <div className="h-px flex-1 bg-[var(--border)]" />
+        </div>
+
+        <button
+          type="button"
+          onClick={handleGuestLogin}
+          disabled={loading}
+          className="w-full h-11 rounded-xl font-bold text-sm text-[var(--foreground)] border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--muted)] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+        >
+          الدخول كزائر
         </button>
 
         {/* Register Link */}
